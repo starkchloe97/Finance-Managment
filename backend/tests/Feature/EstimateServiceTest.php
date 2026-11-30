@@ -99,18 +99,42 @@ class EstimateServiceTest extends TestCase
                 'parts_cost' => 100,
                 'labor_cost' => 50,
                 'cost_price' => 150,
-                'sell_price' => 150,
+                'sell_price' => 200,
             ]],
         ]);
 
         $this->assertSame(185.0, (float) $estimate->estimated_cost);
-        $this->assertSame(185.0, (float) $estimate->estimated_sell);
-        $this->assertSame(18.5, (float) $estimate->tax_amount);
-        $this->assertSame(203.5, (float) $estimate->grand_total);
+        $this->assertSame(235.0, (float) $estimate->estimated_sell);
+        $this->assertSame(50.0, (float) $estimate->estimated_profit);
+        $this->assertSame(200.0, (float) $estimate->items[0]->sell_total);
+        $this->assertSame(50.0, (float) $estimate->items[0]->profit);
+        $this->assertSame(23.5, (float) $estimate->tax_amount);
+        $this->assertSame(258.5, (float) $estimate->grand_total);
         $this->assertSame(100.0, (float) $estimate->items[0]->parts_cost);
         $this->assertSame(50.0, (float) $estimate->items[0]->labor_cost);
         $this->assertSame('repair', $estimate->estimate_type);
         $this->assertSame('Due on completion', $estimate->payment_terms);
+
+        $updated = app(EstimateService::class)->update($estimate, [
+            'customer_id' => $customer->id,
+            'estimate_date' => '2026-08-14',
+            'service_type' => 'vehicle',
+            'items' => [[
+                'title' => 'Brake system',
+                'category' => 'Repair',
+                'quantity' => 1,
+                'parts_cost' => 100,
+                'labor_cost' => 50,
+                'cost_price' => 150,
+                'sell_price' => 225,
+            ]],
+        ]);
+
+        $this->assertSame(185.0, (float) $updated->estimated_cost);
+        $this->assertSame(260.0, (float) $updated->estimated_sell);
+        $this->assertSame(75.0, (float) $updated->estimated_profit);
+        $this->assertSame(225.0, (float) $updated->items[0]->sell_total);
+        $this->assertSame(75.0, (float) $updated->items[0]->profit);
     }
 
     public function test_accepting_an_estimate_automatically_creates_a_job_using_the_grand_total(): void
