@@ -6,6 +6,7 @@ import { money } from '@/utils/money'
 import EstimateStatus from '@/components/estimates/EstimateStatus.vue'
 import EstimateItems from '@/components/estimates/EstimateItems.vue'
 import EstimateConversionDialog from '@/components/estimates/EstimateConversionDialog.vue'
+import EstimatePrintDocument from '@/components/estimates/EstimatePrintDocument.vue'
 import InfoTip from '@/components/ui/InfoTip.vue'
 import { avatarStyle, initialOf } from '@/utils/avatar'
 import EstimateVehicles from '@/components/estimates/EstimateVehicles.vue'
@@ -103,6 +104,7 @@ const validUntilText = computed(() => {
 })
 
 const when = (value) => (value ? String(value).slice(0, 10) : '—')
+const printEstimate = () => window.print()
 </script>
 
 <template>
@@ -157,6 +159,7 @@ const when = (value) => (value ? String(value).slice(0, 10) : '—')
           </div>
 
           <div class="hero-actions">
+            <button class="btn-light" type="button" @click="printEstimate">Print / Save PDF</button>
             <RouterLink v-if="converted" class="btn" :to="`/jobs/${estimate.transport_job.id}`">
               View job
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -372,6 +375,7 @@ const when = (value) => (value ? String(value).slice(0, 10) : '—')
         @close="converting = false"
         @created="job => { estimate.transport_job = job; estimate.status = 'accepted' }"
       />
+      <EstimatePrintDocument :estimate="estimate" :specifications="specifications" />
     </template>
   </div>
 </template>
@@ -382,6 +386,40 @@ const when = (value) => (value ? String(value).slice(0, 10) : '—')
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+}
+
+@page { size: A4 portrait; margin: 14mm; }
+
+@media print {
+  :global(html), :global(body), :global(#app) {
+    background: #fff !important;
+    height: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+
+  :global(body *) { visibility: hidden !important; }
+
+  :global(.app), :global(.content), :global(.app-content), .estimate-detail {
+    display: block !important;
+    flex: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .estimate-print-document,
+  .estimate-print-document * { visibility: visible !important; }
+
+  .estimate-print-document {
+    left: 0;
+    margin: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+  }
 }
 
 /* ---------- Hero ---------- */
